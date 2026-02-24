@@ -68,6 +68,7 @@ await new Promise((resolve, reject) => {
             amount: Math.round(amount),
             payee_name: row['Gavėjas'],
             notes: desc,
+            imported_id: row['Įrašo Nr.']?.trim() || null,
           });
         } catch (err) {
           console.error('Error parsing row:', row, err);

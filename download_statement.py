@@ -1,14 +1,13 @@
 import sys
 import asyncio
 from playwright.async_api import async_playwright
-from datetime import datetime, timedelta
+from datetime import datetime
 
 async def run():
     since_date = None
     if len(sys.argv) > 1:
-        # Parse date from argument and add 1 day
-        arg_date = datetime.strptime(sys.argv[1], "%Y-%m-%d")
-        since_date = (arg_date + timedelta(days=1)).strftime("%Y-%m-%d")
+        # Parse date from argument (re-download same day, dedup handled by imported_id)
+        since_date = datetime.strptime(sys.argv[1], "%Y-%m-%d").strftime("%Y-%m-%d")
         print(f"➡ Filtering transactions from {since_date}")
 
     async with async_playwright() as p:
