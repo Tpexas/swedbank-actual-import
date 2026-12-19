@@ -58,7 +58,15 @@ await new Promise((resolve, reject) => {
           let date = row['Data'];
 
           // Parse amount
-          let amount = parseFloat(row['Suma'].replace(',', '.')) * 100;
+          // Strip spaces (incl. non-breaking) used as thousands separators and
+          // reject anything that is not a plain number, so a malformed amount is
+          // never imported with a silently truncated value.
+          const rawAmount = row['Suma'].replace(/\s/g, '').replace(',', '.');
+          if (!/^-?\d+(\.\d+)?$/.test(rawAmount)) {
+            console.error('Skipping row with unparseable amount:', row);
+            return;
+          }
+          let amount = parseFloat(rawAmount) * 100;
           if (row['D/K'] === 'D') {
             amount = -Math.abs(amount);
           }
@@ -153,4 +161,5 @@ async function main() {
 
 main().catch(err => {
   console.error("Error:", err);
+  process.exitCode = 1;
 });
